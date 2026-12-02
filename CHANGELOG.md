@@ -9,7 +9,11 @@ and this project aims to follow [Semantic Versioning](https://semver.org/spec/v2
 
 ### Added
 
+- Validator forbids top-level workflow `write` permissions and verifies `write` grants stay scoped to individual jobs
+
 ### Changed
+
+- Scope `security-events: write` (`codeql.yml`) and `contents: write` (`release.yml`) to job-level `permissions` with read-only workflow defaults (`contents: read`), addressing OpenSSF Scorecard `Token-Permissions` alerts
 
 
 ## [0.3.8] — 2026-09-14

@@ -88,6 +88,8 @@ assert_contains "Scheduled timeout check" "OK timeout: .github/workflows/validat
 assert_contains "Dependency-review timeout check" "OK timeout: .github/workflows/dependency-review.yml" "$out"
 assert_contains "no write-all ci" "OK no write-all: .github/workflows/ci.yml" "$out"
 assert_contains "no write-all scorecard" "OK no write-all: .github/workflows/scorecard.yml" "$out"
+assert_contains "no top-level write codeql" "OK no top-level write: .github/workflows/codeql.yml" "$out"
+assert_contains "no top-level write release" "OK no top-level write: .github/workflows/release.yml" "$out"
 assert_contains "scorecard upload-sarif" "OK: scorecard upload-sarif" "$out"
 assert_contains "scorecard sarif_file" "OK: scorecard sarif_file" "$out"
 assert_contains "scorecard results_format" "OK: scorecard results_format sarif" "$out"
@@ -559,6 +561,15 @@ set +e
 pin_cmt_rc=$?
 set -e
 assert_eq "validator fails when SHA-pinned action lacks version comment" "1" "$pin_cmt_rc"
+
+# Negative: top-level write permission in codeql.yml should fail
+cp -a "$ROOT/." "$tmpdir/repo43"
+sed -i 's/^  contents: read$/  contents: read\n  security-events: write/' "$tmpdir/repo43/.github/workflows/codeql.yml"
+set +e
+"$tmpdir/repo43/scripts/validate-template.sh" >/dev/null 2>&1
+tl_write_rc=$?
+set -e
+assert_eq "validator fails when codeql.yml grants write at workflow level" "1" "$tl_write_rc"
 
 if [[ "$fail" -ne 0 ]]; then
   echo "tests: FAILED" >&2

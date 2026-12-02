@@ -142,13 +142,19 @@ for wf in .github/workflows/ci.yml .github/workflows/codeql.yml .github/workflow
   fi
 done
 
-echo "==> Checking workflows do not use write-all permissions"
+echo "==> Checking workflows do not use write-all or top-level write permissions"
 for wf in .github/workflows/ci.yml .github/workflows/codeql.yml .github/workflows/dependency-review.yml .github/workflows/scorecard.yml .github/workflows/release.yml .github/workflows/validate-scheduled.yml; do
   if grep -qiE 'permissions:[[:space:]]*write-all' "$wf"; then
     echo "FORBIDDEN permissions: write-all in $wf" >&2
     fail=1
   else
     echo "OK no write-all: $wf"
+  fi
+  if awk '/^jobs:/{exit} {print}' "$wf" | grep -qiE ':[[:space:]]*write([[:space:]]|$)'; then
+    echo "FORBIDDEN top-level write permission in $wf (scope write to jobs.<job>.permissions)" >&2
+    fail=1
+  else
+    echo "OK no top-level write: $wf"
   fi
 done
 
